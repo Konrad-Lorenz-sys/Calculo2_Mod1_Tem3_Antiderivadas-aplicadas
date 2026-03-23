@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Antiderivadas II · Laboratorio de situaciones problema</title>
+  <style>
+    :root{
+      --bg:#020617;
+      --panel:#0b1220;
+      --card:#111827;
+      --accent:#22c55e;
+      --accent-soft:#4ade80;
+      --info:#38bdf8;
+      --warn:#f59e0b;
+      --danger:#f87171;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --border:#243244;
+      --mono:"JetBrains Mono","Fira Code",monospace;
+      --radius:14px;
+      --shadow:0 18px 42px rgba(2,6,23,.55);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:radial-gradient(circle at top left,#1e293b 0,#020617 55%);
+      color:var(--text);
+      min-height:100vh;
+    }
+    #konrad-rail{
+      position:fixed;inset:0;pointer-events:none;z-index:-1;
+      background:
+        linear-gradient(120deg,rgba(34,197,94,.08),transparent 55%),
+        radial-gradient(circle at 10% 15%,rgba(52,211,153,.15),transparent 60%),
+        radial-gradient(circle at 88% 82%,rgba(56,189,248,.12),transparent 65%);
+      opacity:.95;
+    }
+    .container{max-width:1320px;margin:0 auto;padding:22px 16px 36px}
+    header{
+      display:flex;align-items:center;gap:14px;margin-bottom:18px;
+      background:linear-gradient(180deg,rgba(15,23,42,.86),rgba(15,23,42,.72));
+      border:1px solid rgba(148,163,184,.28);
+      box-shadow:var(--shadow);border-radius:18px;padding:14px 16px;
+      backdrop-filter: blur(10px);
+    }
+    header img{height:54px;background:#fff;border-radius:10px;padding:5px 6px}
+    header h1{font-size:1.08rem;font-weight:700;line-height:1.2}
+    header p{font-size:.84rem;color:var(--muted);margin-top:4px}
+    .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.12);color:var(--accent-soft);font-size:.74rem;font-weight:600;margin-top:6px}
+    .layout{display:grid;grid-template-columns:360px 1fr;gap:16px}
+    @media(max-width:1024px){.layout{grid-template-columns:1fr}}
+    .stack{display:grid;gap:16px}
+    .card{
+      background:linear-gradient(180deg,rgba(11,18,32,.96),rgba(2,6,23,.96));
+      border:1px solid rgba(148,163,184,.22);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      padding:14px;
+    }
+    h2{font-size:1rem;margin-bottom:8px}
+    h3{font-size:.86rem;margin-bottom:6px}
+    .muted{color:var(--muted)}
+    .small{font-size:.77rem;line-height:1.45}
+    .mono{font-family:var(--mono)}
+    .equation{font-family:var(--mono);font-size:.95rem;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:10px 12px;display:block}
+    .grid-main{display:grid;grid-template-columns:1.2fr .95fr;gap:16px}
+    @media(max-width:1100px){.grid-main{grid-template-columns:1fr}}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .full{grid-column:1/-1}
+    label{display:block;font-size:.76rem;color:var(--muted);margin-bottom:4px}
+    input,select,button,textarea{font:inherit}
+    input,select{
+      width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.32);
+      background:#020617;color:var(--text);font-size:.88rem;
+    }
+    input:focus,select:focus{outline:none;border-color:var(--accent-soft);box-shadow:0 0 0 3px rgba(74,222,128,.12)}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    button{
+      border:none;border-radius:999px;padding:9px 14px;cursor:pointer;font-size:.84rem;
+      display:inline-flex;align-items:center;justify-content:center;gap:8px
+    }
+    .primary{background:linear-gradient(135deg,var(--accent),var(--accent-soft));color:#052e16;font-weight:700}
+    .ghost{background:transparent;border:1px solid rgba(148,163,184,.38);color:var(--text)}
+    .secondary{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.25);color:#bae6fd}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+    @media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .metric{background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.14);border-radius:12px;padding:10px}
+    .metric span{display:block;font-size:.72rem;color:var(--muted);margin-bottom:5px}
+    .metric strong{font-size:1rem}
+    .choices{display:grid;gap:8px;margin-top:8px}
+    .choice{border:1px solid rgba(148,163,184,.22);border-radius:12px;padding:9px 10px;background:rgba(15,23,42,.78);cursor:pointer;transition:.2s ease}
+    .choice:hover{border-color:rgba(74,222,128,.45)}
+    .choice.active{border-color:var(--accent-soft);background:rgba(34,197,94,.09)}
+    .choice.bad{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.08)}
+    .choice.good{border-color:rgba(74,222,128,.7);background:rgba(34,197,94,.12)}
+    canvas{width:100%;height:360px;background:#020617;border-radius:12px;border:1px solid rgba(148,163,184,.16)}
+    .feedback{margin-top:12px;border-radius:12px;padding:12px;border:1px solid rgba(148,163,184,.18);background:rgba(15,23,42,.82);min-height:94px}
+    .feedback.ok{border-color:rgba(74,222,128,.55);background:rgba(34,197,94,.1)}
+    .feedback.warn{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.08)}
+    .feedback.err{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.08)}
+    .hint{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2)}
+    .step{margin-top:12px;padding-top:12px;border-top:1px solid rgba(148,163,184,.12)}
+    .pill{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:.72rem;background:rgba(56,189,248,.12);color:#bae6fd}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+    .legend div{display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--muted)}
+    .swatch{width:12px;height:12px;border-radius:999px;display:inline-block}
+    .teach{display:grid;gap:8px;margin-top:8px}
+    .teach li{margin-left:18px;color:var(--muted);font-size:.8rem;line-height:1.45}
+    .footer-note{margin-top:12px;font-size:.72rem;color:var(--muted)}
+    .range-wrap{display:grid;gap:6px;margin-top:8px}
+    input[type=range]{padding:0;background:transparent;border:none;box-shadow:none}
+    .answer-box{background:rgba(2,6,23,.88);border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:10px 12px;line-height:1.6}
+  </style>
+</head>
+<body>
+  <div id="konrad-rail" aria-hidden="true"></div>
+  <div class="container">
+    <header>
+      <img src="https://www.konradlorenz.edu.co/wp-content/themes/andreco/images/logo-konrad.png" alt="Logo Konrad Lorenz">
+      <div>
+        <h1>Antiderivadas II · Laboratorio de situaciones problema</h1>
+        <p>Curso de Cálculo II · Simulador institucional para pasar de una tasa de cambio a la función original usando condición inicial.</p>
+        <span class="tag">De la derivada al modelo completo</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="stack">
+        <section class="card">
+          <h2>Configura el caso</h2>
+          <div class="form-grid">
+            <div class="full">
+              <label for="scenarioSelect">Situación problema</label>
+              <select id="scenarioSelect"></select>
+            </div>
+            <div>
+              <label for="xProbe">Tiempo / producción para explorar</label>
+              <input id="xProbe" type="range" min="0" max="10" value="4" step="0.5">
+            </div>
+            <div>
+              <label>Valor actual</label>
+              <div class="equation" id="probeLabel">4.0</div>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span>Tasa en el punto</span><strong id="metricRate">—</strong></div>
+            <div class="metric"><span>Cantidad acumulada</span><strong id="metricQty">—</strong></div>
+            <div class="metric"><span>Constante C</span><strong id="metricC">—</strong></div>
+            <div class="metric"><span>Estado</span><strong id="metricStatus">Listo</strong></div>
+          </div>
+          <div class="footer-note">El deslizador te deja ver cómo cambia la tasa y cómo crece la cantidad recuperada en cada escenario.</div>
+        </section>
+
+        <section class="card">
+          <h2>Lee la situación</h2>
+          <p class="small muted" id="scenarioStory"></p>
+          <div class="step">
+            <h3>Datos del problema</h3>
+            <span class="equation" id="scenarioRate"></span>
+            <span class="equation" id="scenarioInitial" style="margin-top:8px"></span>
+          </div>
+          <div class="step">
+            <h3>¿Qué cantidad debes recuperar?</h3>
+            <div class="choices" id="quantityChoices"></div>
+          </div>
+          <div class="hint small">
+            La pista conceptual aquí es simple: primero identificas la <strong>tasa</strong>, luego integras para recuperar la <strong>cantidad</strong> y al final usas la <strong>condición inicial</strong> para hallar la constante.
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Orientaciones Geenerales</h2>
+          <ul class="teach">
+            <li>El estudiante debe leer el contexto antes de mirar cualquier fórmula.</li>
+            <li>Qué representa la derivada dada y qué representa la función buscada.</li>
+            <li>Usa el valor inicial para enfatizar por qué la antiderivada general no basta por sí sola.</li>
+            <li>Cierra cada caso con interpretación: qué significa el número obtenido y en qué unidad está.</li>
+          </ul>
+        </section>
+      </aside>
+
+      <main class="stack">
+        <section class="card">
+          <div class="grid-main">
+            <div>
+              <h2>Visualización del caso</h2>
+              <p class="small muted">La curva verde representa la tasa dada. La curva azul representa la función recuperada después de integrar y aplicar la condición inicial.</p>
+              <canvas id="graph" width="900" height="420" aria-label="Gráfica de tasa y función recuperada"></canvas>
+              <div class="legend">
+                <div><span class="swatch" style="background:#4ade80"></span> Tasa dada</div>
+                <div><span class="swatch" style="background:#38bdf8"></span> Función recuperada</div>
+                <div><span class="swatch" style="background:#f59e0b"></span> Punto explorado</div>
+              </div>
+            </div>
+            <div>
+              <h2>Arma la solución</h2>
+              <p class="small muted">Construye la función buscada en la forma <span class="mono">A·x³ + B·x² + C·x + D</span>. Usa cero donde no necesites un término.</p>
+              <div class="form-grid" style="margin-top:10px">
+                <div>
+                  <label for="coefA">Coeficiente A</label>
+                  <input id="coefA" type="number" step="0.25" value="0">
+                </div>
+                <div>
+                  <label for="coefB">Coeficiente B</label>
+                  <input id="coefB" type="number" step="0.25" value="0">
+                </div>
+                <div>
+                  <label for="coefC">Coeficiente C</label>
+                  <input id="coefC" type="number" step="0.25" value="0">
+                </div>
+                <div>
+                  <label for="coefD">Coeficiente D</label>
+                  <input id="coefD" type="number" step="0.25" value="0">
+                </div>
+              </div>
+              <div class="answer-box small" id="constructedExpression" style="margin-top:10px"></div>
+              <div class="row" style="margin-top:12px">
+                <button class="primary" id="verifyBtn">Verificar solución</button>
+                <button class="ghost" id="fillGeneralBtn">Cargar antiderivada general</button>
+                <button class="secondary" id="showBtn">Mostrar solución</button>
+                <button class="ghost" id="resetBtn">Reiniciar entradas</button>
+              </div>
+              <div id="feedback" class="feedback warn small">
+                Empieza por identificar bien la magnitud buscada. Luego integra la tasa y ajusta la constante con el dato inicial.
+              </div>
+              <div class="step">
+                <h3>Comprobación automática</h3>
+                <p class="small muted" id="derivativeCheck">Todavía no se ha verificado la derivada de tu respuesta.</p>
+                <p class="small muted" id="initialCheck">Todavía no se ha comprobado la condición inicial.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Interpretación y cierre</h2>
+          <div class="grid-main">
+            <div>
+              <h3>Función recuperada correcta</h3>
+              <span class="equation" id="solutionEquation">—</span>
+              <div class="step">
+                <h3>Pregunta de interpretación</h3>
+                <p class="small muted" id="interpretPrompt"></p>
+                <div class="choices" id="interpretChoices"></div>
+              </div>
+            </div>
+            <div>
+              <h3>Lectura matemática</h3>
+              <p class="small muted" id="mathExplanation"></p>
+              <div class="step">
+                <h3>Ruta sugerida para el estudiante</h3>
+                <ol class="teach">
+                  <li>Identifica qué representa la derivada que te dan en el problema.</li>
+                  <li>Integra para construir una familia general de soluciones.</li>
+                  <li>Usa el valor inicial para hallar la constante.</li>
+                  <li>Verifica derivando y revisa si el resultado tiene sentido en el contexto.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        id:'motion',
+        title:'Movimiento rectilíneo',
+        story:'La aceleración de una partícula está dada en m/s² por a(t)=4t−2. Se sabe que al inicio la velocidad es v(0)=5 m/s. Recupera la función de velocidad.',
+        variable:'t',
+        rateLabel:'a(t) = 4t − 2',
+        initialLabel:'v(0) = 5',
+        target:'v(t)',
+        choices:['v(t)','a(t)','s(t)'],
+        domain:[0,10],
+        rate: x => 4*x - 2,
+        exact: x => 2*x*x - 2*x + 5,
+        coeffs:[0,2,-2,5],
+        general:[0,2,-2,0],
+        interpretPrompt:'¿Qué significa el término constante en la expresión final de la velocidad?',
+        interpretOptions:[
+          'Representa la velocidad inicial del objeto.',
+          'Representa la aceleración máxima del objeto.',
+          'Representa el tiempo total del movimiento.'
+        ],
+        interpretAnswer:0,
+        explanation:'Aquí integras una aceleración para recuperar velocidad. La constante queda determinada por la velocidad inicial, así que la antiderivada general se convierte en una solución particular útil para el contexto.'
+      },
+      {
+        id:'tank',
+        title:'Tanque con caudal variable',
+        story:'El agua entra a un tanque con una tasa de r(t)=3t+1 litros por minuto. Al iniciar el proceso el tanque contiene Q(0)=20 litros. Recupera la cantidad total de agua en el tanque.',
+        variable:'t',
+        rateLabel:'r(t) = 3t + 1',
+        initialLabel:'Q(0) = 20',
+        target:'Q(t)',
+        choices:['Q(t)','r(t)','Q\'(t)'],
+        domain:[0,10],
+        rate: x => 3*x + 1,
+        exact: x => 1.5*x*x + x + 20,
+        coeffs:[0,1.5,1,20],
+        general:[0,1.5,1,0],
+        interpretPrompt:'En este caso, ¿qué representa el valor 20 dentro de la función final?',
+        interpretOptions:[
+          'La cantidad inicial de agua en el tanque.',
+          'La tasa de entrada del agua a los 20 minutos.',
+          'La cantidad máxima que puede almacenar el tanque.'
+        ],
+        interpretAnswer:0,
+        explanation:'La tasa de entrada se acumula con el tiempo. Al integrar obtienes volumen, y la constante te recuerda que el tanque no necesariamente empieza vacío.'
+      },
+      {
+        id:'cost',
+        title:'Costo marginal en producción',
+        story:'El costo marginal de producir x unidades está dado por C′(x)=2x+15 unidades monetarias por unidad producida. Además, el costo fijo es C(0)=300. Recupera la función de costo total.',
+        variable:'x',
+        rateLabel:'C′(x) = 2x + 15',
+        initialLabel:'C(0) = 300',
+        target:'C(x)',
+        choices:['C(x)','C′(x)','R(x)'],
+        domain:[0,20],
+        rate: x => 2*x + 15,
+        exact: x => x*x + 15*x + 300,
+        coeffs:[0,1,15,300],
+        general:[0,1,15,0],
+        interpretPrompt:'¿Qué lectura económica tiene el número 300 en la función hallada?',
+        interpretOptions:[
+          'Es el costo fijo antes de producir unidades.',
+          'Es la utilidad máxima que obtiene la empresa.',
+          'Es el costo marginal después de 300 unidades.'
+        ],
+        interpretAnswer:0,
+        explanation:'El costo marginal indica cómo cambia el costo total por cada unidad adicional. La condición inicial incorpora el costo fijo, que es justamente la constante de integración en este contexto.'
+      },
+      {
+        id:'revenue',
+        title:'Ingreso marginal',
+        story:'El ingreso marginal de una empresa se modela como R′(x)=50−0.5x. Se sabe que cuando no se vende ninguna unidad, el ingreso total es R(0)=0. Recupera la función de ingreso total.',
+        variable:'x',
+        rateLabel:'R′(x) = 50 − 0.5x',
+        initialLabel:'R(0) = 0',
+        target:'R(x)',
+        choices:['R(x)','R′(x)','C(x)'],
+        domain:[0,80],
+        rate: x => 50 - 0.5*x,
+        exact: x => 50*x - 0.25*x*x,
+        coeffs:[0,-0.25,50,0],
+        general:[0,-0.25,50,0],
+        interpretPrompt:'¿Por qué la constante final es cero en este escenario?',
+        interpretOptions:[
+          'Porque si no hay ventas, no hay ingreso inicial acumulado.',
+          'Porque el ingreso marginal nunca cambia.',
+          'Porque la empresa no tiene costos fijos.'
+        ],
+        interpretAnswer:0,
+        explanation:'Aquí integras ingreso marginal para recuperar el ingreso total. Como el problema fija que R(0)=0, la constante se ajusta de inmediato y la solución particular arranca desde cero.'
+      }
+    ];
+
+    const els = {
+      scenarioSelect: document.getElementById('scenarioSelect'),
+      xProbe: document.getElementById('xProbe'),
+      probeLabel: document.getElementById('probeLabel'),
+      scenarioStory: document.getElementById('scenarioStory'),
+      scenarioRate: document.getElementById('scenarioRate'),
+      scenarioInitial: document.getElementById('scenarioInitial'),
+      quantityChoices: document.getElementById('quantityChoices'),
+      metricRate: document.getElementById('metricRate'),
+      metricQty: document.getElementById('metricQty'),
+      metricC: document.getElementById('metricC'),
+      metricStatus: document.getElementById('metricStatus'),
+      coefA: document.getElementById('coefA'),
+      coefB: document.getElementById('coefB'),
+      coefC: document.getElementById('coefC'),
+      coefD: document.getElementById('coefD'),
+      constructedExpression: document.getElementById('constructedExpression'),
+      verifyBtn: document.getElementById('verifyBtn'),
+      fillGeneralBtn: document.getElementById('fillGeneralBtn'),
+      showBtn: document.getElementById('showBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      feedback: document.getElementById('feedback'),
+      derivativeCheck: document.getElementById('derivativeCheck'),
+      initialCheck: document.getElementById('initialCheck'),
+      solutionEquation: document.getElementById('solutionEquation'),
+      interpretPrompt: document.getElementById('interpretPrompt'),
+      interpretChoices: document.getElementById('interpretChoices'),
+      mathExplanation: document.getElementById('mathExplanation'),
+      graph: document.getElementById('graph')
+    };
+
+    let current = scenarios[0];
+    let selectedQuantity = null;
+    let selectedInterpret = null;
+
+    scenarios.forEach((s, i) => {
+      const op = document.createElement('option');
+      op.value = s.id;
+      op.textContent = `${i+1}. ${s.title}`;
+      els.scenarioSelect.appendChild(op);
+    });
+
+    function formatNumber(value){
+      const rounded = Math.abs(value) < 1e-9 ? 0 : value;
+      return Number(rounded.toFixed(2)).toString();
+    }
+
+    function termString(coeff, variable, power, first=false){
+      if (Math.abs(coeff) < 1e-9) return '';
+      const sign = coeff < 0 ? ' − ' : (first ? '' : ' + ');
+      const abs = Math.abs(coeff);
+      let coeffText = '';
+      if (!(Math.abs(abs - 1) < 1e-9 && power !== 0)) coeffText = formatNumber(abs);
+      if (power === 0) return `${sign}${coeffText || '1'}`;
+      if (power === 1) return `${sign}${coeffText}${variable}`;
+      return `${sign}${coeffText}${variable}<sup>${power}</sup>`;
+    }
+
+    function polyToHTML(coeffs, variable='x'){
+      const powers = [3,2,1,0];
+      let result = '';
+      let started = false;
+      coeffs.forEach((c, idx) => {
+        const piece = termString(c, variable, powers[idx], !started);
+        if (piece) {
+          result += piece;
+          started = true;
+        }
+      });
+      return started ? result.trim() : '0';
+    }
+
+    function derivativeCoeffs(coeffs){
+      return [0, 3*coeffs[0], 2*coeffs[1], coeffs[2]];
+    }
+
+    function evalPoly(coeffs, x){
+      return coeffs[0]*x*x*x + coeffs[1]*x*x + coeffs[2]*x + coeffs[3];
+    }
+
+    function coeffInputs(){
+      return [els.coefA, els.coefB, els.coefC, els.coefD].map(el => Number(el.value || 0));
+    }
+
+    function nearlyEqual(a,b,tol=1e-6){ return Math.abs(a-b) <= tol; }
+
+    function updateExpression(){
+      const coeffs = coeffInputs();
+      els.constructedExpression.innerHTML = `<strong>${current.target} =</strong> ${polyToHTML(coeffs, current.variable)}`;
+      drawGraph();
+    }
+
+    function renderQuantityChoices(){
+      els.quantityChoices.innerHTML = '';
+      selectedQuantity = null;
+      current.choices.forEach((choice, idx) => {
+        const div = document.createElement('div');
+        div.className = 'choice';
+        div.innerHTML = `<span class="mono">${choice}</span>`;
+        div.addEventListener('click', () => {
+          selectedQuantity = idx;
+          [...els.quantityChoices.children].forEach(c => c.className = 'choice');
+          div.classList.add('active');
+        });
+        els.quantityChoices.appendChild(div);
+      });
+    }
+
+    function renderInterpretChoices(){
+      els.interpretChoices.innerHTML = '';
+      selectedInterpret = null;
+      current.interpretOptions.forEach((choice, idx) => {
+        const div = document.createElement('div');
+        div.className = 'choice';
+        div.textContent = choice;
+        div.addEventListener('click', () => {
+          selectedInterpret = idx;
+          [...els.interpretChoices.children].forEach(c => c.className = 'choice');
+          div.classList.add('active');
+        });
+        els.interpretChoices.appendChild(div);
+      });
+    }
+
+    function setScenario(id){
+      current = scenarios.find(s => s.id === id) || scenarios[0];
+      els.scenarioStory.textContent = current.story;
+      els.scenarioRate.innerHTML = current.rateLabel;
+      els.scenarioInitial.innerHTML = current.initialLabel;
+      els.solutionEquation.innerHTML = `${current.target} = ${polyToHTML(current.coeffs, current.variable)}`;
+      els.interpretPrompt.textContent = current.interpretPrompt;
+      els.mathExplanation.textContent = current.explanation;
+      els.metricC.textContent = formatNumber(current.coeffs[3]);
+      els.xProbe.min = current.domain[0];
+      els.xProbe.max = current.domain[1];
+      els.xProbe.step = current.id === 'revenue' ? 1 : 0.5;
+      els.xProbe.value = Math.min((current.domain[0] + current.domain[1]) / 4, current.domain[1]);
+      renderQuantityChoices();
+      renderInterpretChoices();
+      clearInputs();
+      updateProbeMetrics();
+      updateExpression();
+      resetFeedback();
+    }
+
+    function clearInputs(){
+      els.coefA.value = 0;
+      els.coefB.value = 0;
+      els.coefC.value = 0;
+      els.coefD.value = 0;
+    }
+
+    function resetFeedback(){
+      els.feedback.className = 'feedback warn small';
+      els.feedback.innerHTML = 'Empieza por identificar bien la magnitud buscada. Luego integra la tasa y ajusta la constante con el dato inicial.';
+      els.derivativeCheck.textContent = 'Todavía no se ha verificado la derivada de tu respuesta.';
+      els.initialCheck.textContent = 'Todavía no se ha comprobado la condición inicial.';
+      els.metricStatus.textContent = 'Listo';
+      [...els.quantityChoices.children].forEach(c => c.classList.remove('good','bad'));
+      [...els.interpretChoices.children].forEach(c => c.classList.remove('good','bad'));
+    }
+
+    function updateProbeMetrics(){
+      const probe = Number(els.xProbe.value);
+      els.probeLabel.textContent = `${formatNumber(probe)} ${current.variable}`;
+      els.metricRate.textContent = formatNumber(current.rate(probe));
+      els.metricQty.textContent = formatNumber(current.exact(probe));
+    }
+
+    function verify(){
+      const coeffs = coeffInputs();
+      const derivative = derivativeCoeffs(coeffs);
+      const correctDerivative = derivative.every((c,i) => nearlyEqual(c, [0,0,0,0][i]));
+      const expectedDerivative = derivativeCoeffs(current.coeffs);
+      const derivativeOk = derivative.every((c, i) => nearlyEqual(c, expectedDerivative[i]));
+      const initialOk = nearlyEqual(evalPoly(coeffs, 0), evalPoly(current.coeffs, 0));
+      const quantityOk = selectedQuantity !== null && current.choices[selectedQuantity] === current.target;
+      const interpretOk = selectedInterpret !== null && selectedInterpret === current.interpretAnswer;
+
+      els.derivativeCheck.innerHTML = `Derivada de tu propuesta: <span class="mono">${polyToHTML(derivative, current.variable)}</span> · Tasa esperada: <span class="mono">${current.rateLabel.replace(/.*= /,'')}</span>`;
+      els.initialCheck.innerHTML = `Condición inicial evaluada: <span class="mono">${current.target.replace(`(${current.variable})`, `(0)`)} = ${formatNumber(evalPoly(coeffs,0))}</span> · Valor esperado: <span class="mono">${formatNumber(evalPoly(current.coeffs,0))}</span>`;
+
+      [...els.quantityChoices.children].forEach((c,i) => {
+        c.classList.remove('good','bad');
+        if (selectedQuantity !== null && i === selectedQuantity) c.classList.add(quantityOk ? 'good' : 'bad');
+      });
+      [...els.interpretChoices.children].forEach((c,i) => {
+        c.classList.remove('good','bad');
+        if (selectedInterpret !== null && i === selectedInterpret) c.classList.add(interpretOk ? 'good' : 'bad');
+      });
+
+      const checks = [quantityOk, derivativeOk, initialOk, interpretOk];
+      const score = checks.filter(Boolean).length;
+
+      if (score === 4) {
+        els.feedback.className = 'feedback ok small';
+        els.feedback.innerHTML = `<strong>Muy bien.</strong> Recuperaste correctamente la función buscada, verificaste la derivada y usaste la condición inicial con sentido.`;
+        els.metricStatus.textContent = 'Correcto';
+      } else if (score >= 2) {
+        els.feedback.className = 'feedback warn small';
+        els.feedback.innerHTML = `<strong>Vas bien, pero falta afinar.</strong> Revisa si escogiste la magnitud correcta y compara tu derivada con la tasa dada. Luego ajusta la constante con el dato inicial.`;
+        els.metricStatus.textContent = 'En proceso';
+      } else {
+        els.feedback.className = 'feedback err small';
+        els.feedback.innerHTML = `<strong>Hay un error conceptual.</strong> Antes de integrar, identifica qué variable debes recuperar. Después revisa la antiderivada y la condición inicial.`;
+        els.metricStatus.textContent = 'Revisar';
+      }
+      drawGraph();
+    }
+
+    function fillGeneral(){
+      const g = current.general;
+      els.coefA.value = g[0];
+      els.coefB.value = g[1];
+      els.coefC.value = g[2];
+      els.coefD.value = g[3];
+      updateExpression();
+      els.feedback.className = 'feedback warn small';
+      els.feedback.innerHTML = `<strong>Antiderivada general cargada.</strong> Ya tienes la estructura correcta por integración. Ahora usa la condición inicial para encontrar la constante.`;
+      els.metricStatus.textContent = 'Ajusta C';
+    }
+
+    function showSolution(){
+      const s = current.coeffs;
+      els.coefA.value = s[0];
+      els.coefB.value = s[1];
+      els.coefC.value = s[2];
+      els.coefD.value = s[3];
+      updateExpression();
+      els.feedback.className = 'feedback ok small';
+      els.feedback.innerHTML = `<strong>Solución visible.</strong> Observa cómo la constante queda fijada por el dato inicial y cómo la derivada de la función recuperada coincide con la tasa dada.`;
+      els.derivativeCheck.innerHTML = `Derivada correcta: <span class="mono">${current.rateLabel.replace(/.*= /,'')}</span>`;
+      els.initialCheck.innerHTML = `Condición inicial correcta: <span class="mono">${current.initialLabel}</span>`;
+      els.metricStatus.textContent = 'Mostrada';
+      [...els.quantityChoices.children].forEach((c,i) => {
+        c.classList.toggle('good', current.choices[i] === current.target);
+        c.classList.toggle('bad', false);
+      });
+      [...els.interpretChoices.children].forEach((c,i) => {
+        c.classList.toggle('good', i === current.interpretAnswer);
+        c.classList.toggle('bad', false);
+      });
+    }
+
+    function drawGraph(){
+      const canvas = els.graph;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0,0,w,h);
+      const pad = {l:64,r:28,t:28,b:42};
+      const xMin = current.domain[0], xMax = current.domain[1];
+      const student = coeffInputs();
+      const samples = [];
+      for (let i=0;i<=240;i++){
+        const x = xMin + (xMax-xMin)*(i/240);
+        samples.push({x, y1: current.rate(x), y2: evalPoly(student,x), y3: current.exact(x)});
+      }
+      let yMin = Infinity, yMax = -Infinity;
+      samples.forEach(p => {
+        yMin = Math.min(yMin, p.y1, p.y2, p.y3);
+        yMax = Math.max(yMax, p.y1, p.y2, p.y3);
+      });
+      if (!isFinite(yMin) || !isFinite(yMax) || yMin === yMax) { yMin = -1; yMax = 1; }
+      const margin = (yMax - yMin || 1) * 0.14;
+      yMin -= margin; yMax += margin;
+      const px = x => pad.l + ((x-xMin)/(xMax-xMin))*(w-pad.l-pad.r);
+      const py = y => h - pad.b - ((y-yMin)/(yMax-yMin))*(h-pad.t-pad.b);
+
+      // grid
+      ctx.strokeStyle = 'rgba(148,163,184,.12)';
+      ctx.lineWidth = 1;
+      for(let i=0;i<6;i++){
+        const y = pad.t + ((h-pad.t-pad.b)/5)*i;
+        ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+      }
+      for(let i=0;i<6;i++){
+        const x = pad.l + ((w-pad.l-pad.r)/5)*i;
+        ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,h-pad.b); ctx.stroke();
+      }
+
+      // axes
+      ctx.strokeStyle = 'rgba(226,232,240,.35)';
+      ctx.lineWidth = 1.2;
+      const yZero = (0>=yMin && 0<=yMax) ? py(0) : h-pad.b;
+      const xZero = (0>=xMin && 0<=xMax) ? px(0) : pad.l;
+      ctx.beginPath(); ctx.moveTo(pad.l,yZero); ctx.lineTo(w-pad.r,yZero); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xZero,pad.t); ctx.lineTo(xZero,h-pad.b); ctx.stroke();
+
+      function strokeSeries(fn, color, width){
+        ctx.beginPath();
+        samples.forEach((p, idx) => {
+          const X = px(p.x), Y = py(fn(p));
+          if(idx===0) ctx.moveTo(X,Y); else ctx.lineTo(X,Y);
+        });
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+      }
+
+      strokeSeries(p => p.y1, '#4ade80', 3);
+      strokeSeries(p => p.y2, '#38bdf8', 2.5);
+      ctx.setLineDash([6,5]);
+      strokeSeries(p => p.y3, 'rgba(56,189,248,.35)', 2);
+      ctx.setLineDash([]);
+
+      // probe point
+      const probe = Number(els.xProbe.value);
+      const ry = current.rate(probe);
+      const qy = evalPoly(student, probe);
+      [[ry,'#f59e0b'], [qy,'#f59e0b']].forEach(([yy,color]) => {
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(px(probe), py(yy), 5, 0, Math.PI*2); ctx.fill();
+      });
+
+      // labels
+      ctx.fillStyle = 'rgba(226,232,240,.85)';
+      ctx.font = '12px system-ui';
+      for(let i=0;i<6;i++){
+        const x = xMin + ((xMax-xMin)/5)*i;
+        ctx.fillText(formatNumber(x), pad.l + ((w-pad.l-pad.r)/5)*i - 8, h-16);
+      }
+      for(let i=0;i<6;i++){
+        const y = yMax - ((yMax-yMin)/5)*i;
+        ctx.fillText(formatNumber(y), 10, pad.t + ((h-pad.t-pad.b)/5)*i + 4);
+      }
+      ctx.fillStyle = 'rgba(148,163,184,.9)';
+      ctx.fillText(current.variable, w - 16, h - 12);
+    }
+
+    els.scenarioSelect.addEventListener('change', e => setScenario(e.target.value));
+    els.xProbe.addEventListener('input', () => { updateProbeMetrics(); drawGraph(); });
+    [els.coefA, els.coefB, els.coefC, els.coefD].forEach(input => input.addEventListener('input', updateExpression));
+    els.verifyBtn.addEventListener('click', verify);
+    els.fillGeneralBtn.addEventListener('click', fillGeneral);
+    els.showBtn.addEventListener('click', showSolution);
+    els.resetBtn.addEventListener('click', () => { clearInputs(); updateExpression(); resetFeedback(); });
+
+    setScenario(scenarios[0].id);
+  </script>
+</body>
+</html>
